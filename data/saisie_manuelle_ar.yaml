@@ -6,106 +6,106 @@
 #  - ces articles restent SÉPARÉS de l'extraction automatique : python scripts/arabe_saisie.py les exporte dans data/articles/90-11_ar_manuel.jsonl.
 articles:
 - article: '16'
-  statut: a_saisir
-  page_jo: null
-  saisi_par: null
-  relu_par: null
-  date_saisie: null
-  texte: null
+  statut: saisie_manuelle
+  page_jo: 564
+  saisi_par: Oussama Adjimi
+  relu_par: NOM_DU_BINOME
+  date_saisie: 2026-12-04
+  texte: "المادة 16 : يجب على المؤسسات المستخدمة ان تخصص مناصب عمل للاشخاص المعوقين وفق كيفيات تحدد عن طريق التنظيم."
   remarque: null
 - article: '35'
-  statut: a_saisir
-  page_jo: null
-  saisi_par: null
-  relu_par: null
-  date_saisie: null
-  texte: null
+  statut: saisie_manuelle
+  page_jo: 566
+  saisi_par: Oussama Adjimi
+  relu_par: NOM_DU_BINOME
+  date_saisie: 2026-12-04
+  texte: "المادة 35 : يعتبر يوم الراحة الاسبوعي وأيام الاعياد والعطل أيام راحة قانونية."
   remarque: null
 - article: '49'
-  statut: a_saisir
-  page_jo: null
-  saisi_par: null
-  relu_par: null
-  date_saisie: null
-  texte: null
+  statut: saisie_manuelle
+  page_jo: 567
+  saisi_par: Oussama Adjimi
+  relu_par: NOM_DU_BINOME
+  date_saisie: 2026-12-04
+  texte: "المادة 49 : لا يجوز تعليق علاقة العمل ولا قطعها اثناء العطلة السنوية."
   remarque: null
 - article: '60'
-  statut: a_saisir
-  page_jo: null
-  saisi_par: null
-  relu_par: null
-  date_saisie: null
-  texte: null
+  statut: saisie_manuelle
+  page_jo: 567
+  saisi_par: Oussama Adjimi
+  relu_par: NOM_DU_BINOME
+  date_saisie: 2026-12-04
+  texte: "المادة 60 : يجوز للعامل المسجل لمزاولة دروس التكوين أو تحسين المستوى المهنيين للاستفادة من تكييف وقت عمله أو من عطلة خاصة، مع الاحتفاظ بمنصب عمله بشرط موافقة المستخدم."
   remarque: null
 - article: '69'
-  statut: a_saisir
-  page_jo: null
-  saisi_par: null
-  relu_par: null
-  date_saisie: null
-  texte: null
+  statut: saisie_manuelle
+  page_jo: 568
+  saisi_par: Oussama Adjimi
+  relu_par: NOM_DU_BINOME
+  date_saisie: 2026-12-04
+  texte: "المادة 69 : يجوز للمستخدم تقليص عدد المستخدمين اذا بررت ذلك أسباب اقتصادية. واذا كان تقليص العدد ينبني على اجراء التسريح الجماعي، فان ترجمته تتم في شكل تسريحات فردية متزامنة ويتخذ قراره بعد تفاوض جماعي. يمنع على أي مستخدم، قام بتقليص عدد المستخدمين اللجوء في أماكن العمل نفسها الى توظيفات جديدة في الأصناف المهنية المعنية بالتقليص."
   remarque: null
 - article: '70'
-  statut: a_saisir
-  page_jo: null
-  saisi_par: null
-  relu_par: null
-  date_saisie: null
-  texte: null
+  statut: saisie_manuelle
+  page_jo: 568
+  saisi_par: Oussama Adjimi
+  relu_par: NOM_DU_BINOME
+  date_saisie: 2026-12-04
+  texte: "المادة 70 : يجب على المستخدم، قبل القيام بتقليص عدد المستخدمين، أن يلجأ الى جميع الوسائل التي من شأنها التقليل من عدد التسريحات لا سيما : - تخفيض ساعات العمل - العمل الجزئي، كما هو محدد في هذا القانون - الاحالة على التقاعد وفقا للتشريع المعمول به - دراسة امكانيات تحويل المستخدمين الى أنشطة أخرى يمكن للهيئة المستخدمة تطويرها، أو تحويلهم الى مؤسسات أخرى اذا لم يرغبوا في ذلك، يستفيدون من التعويض عن التسريح من أجل تقليص عدد المستخدمين."
   remarque: null
 - article: '79'
-  statut: a_saisir
-  page_jo: null
-  saisi_par: null
-  relu_par: null
-  date_saisie: null
-  texte: null
+  statut: saisie_manuelle
+  page_jo: 569
+  saisi_par: Oussama Adjimi
+  relu_par: NOM_DU_BINOME
+  date_saisie: 2026-12-04
+  texte: "المادة 79 : يودع النظام الداخلي، المنصوص عليه في المادة 75 أعلاه، لدى مفتشية العمل المختصة اقليميا للمصادقة على مطابقته للتشريع والتنظيم المتعلقين بالعمل في أجل ثمانية ( 08 ) أيام. يسري مفعول النظام الداخلي فور ايداعه لدى كتابة الضبط للمحكمة المختصة اقليميا. ويضمن له المستخدم اشهارا واسعا في أوساط العمال المعنيين."
   remarque: null
 - article: '85'
-  statut: a_saisir
-  page_jo: null
-  saisi_par: null
-  relu_par: null
-  date_saisie: null
-  texte: null
+  statut: saisie_manuelle
+  page_jo: 570
+  saisi_par: Oussama Adjimi
+  relu_par: NOM_DU_BINOME
+  date_saisie: 2026-12-04
+  texte: "المادة 85 : تحدد الاجور بعبارات نقدية محضة وتدفع عن طريق وسائل نقدية محضة."
   remarque: null
 - article: '88'
-  statut: a_saisir
-  page_jo: null
-  saisi_par: null
-  relu_par: null
-  date_saisie: null
-  texte: null
+  statut: saisie_manuelle
+  page_jo: 570
+  saisi_par: Oussama Adjimi
+  relu_par: NOM_DU_BINOME
+  date_saisie: 2026-12-04
+  texte: "المادة 88 : يجب على المستخدم دفع الأجور لكل عامل بانتظام، عند حلول أجل استحقاقه."
   remarque: null
 - article: '90'
-  statut: a_saisir
-  page_jo: null
-  saisi_par: null
-  relu_par: null
-  date_saisie: null
-  texte: null
+  statut: saisie_manuelle
+  page_jo: 570
+  saisi_par: Oussama Adjimi
+  relu_par: NOM_DU_BINOME
+  date_saisie: 2026-12-04
+  texte: "المادة 90 : لا يمكن الاعتراض على الاجور المترتبة على المستخدم كما لا يمكن حجزها أو اقتطاعها مهما كان السبب حتى لا يتضرر العمال الذين يستحقونها."
   remarque: null
 - article: '92'
-  statut: a_saisir
-  page_jo: null
-  saisi_par: null
-  relu_par: null
-  date_saisie: null
-  texte: null
+  statut: saisie_manuelle
+  page_jo: 570
+  saisi_par: Oussama Adjimi
+  relu_par: NOM_DU_BINOME
+  date_saisie: 2026-12-04
+  texte: "المادة 92 : يمكن ان ينضم العمال في أقرب مكان أو ان يتجمعوا لانتخاب مندوبيهم، عندما يوجد ضمن نفس الهيئة المستخدمة عدة أماكن عمل متميزة تضم كل واحدة أقل من عشرين عاملا لكن عددهم الاجمالي يساوي أو يفوق عشرين عاملا."
   remarque: null
 - article: '93'
-  statut: a_saisir
-  page_jo: null
-  saisi_par: null
-  relu_par: null
-  date_saisie: null
-  texte: null
+  statut: saisie_manuelle
+  page_jo: 570
+  saisi_par: Oussama Adjimi
+  relu_par: NOM_DU_BINOME
+  date_saisie: 2026-12-04
+  texte: "المادة 93 : يؤسس ضمن نفس الهيئة المستخدمة لجنة مشاركة تتشكل من مجموع مندوبي المستخدمين المنتخبين طبقا للمواد 91 و 92 و 99 من هذا القانون."
   remarque: null
 - article: '100'
-  statut: a_saisir
-  page_jo: null
-  saisi_par: null
-  relu_par: null
-  date_saisie: null
-  texte: null
+  statut: saisie_manuelle
+  page_jo: 571
+  saisi_par: Oussama Adjimi
+  relu_par: NOM_DU_BINOME
+  date_saisie: 2026-12-04
+  texte: "المادة 100 : يرفع كل اعتراض عن انتخاب مندوبي المستخدمين الى المحكمة المختصة اقليميا، التي تبت في المسائل الاجتماعية وتصدر حكمها الأولي والنهائي في غضون ثلاثين (30) يوما من تلقي القضية."
   remarque: null
