@@ -1,0 +1,5 @@
+# TRANSCRIPTION MANUELLE — à faire par un membre de l'équipe (pas d'OCR, pas d'IA : on mesure l'OCR contre l'œil humain).
+# Page à transcrire : page 4 du PDF A1990017.pdf (JO n° 17 du 25/04/1990, édition arabe ; page imprimée ≈ 564).
+# Elle contient les articles 9 à 19 : on y trouve l'article 18 (période d'essai, « ستة (06) أشهر ») et des nombres (16 ans, 12 mois...).
+# Recopiez TOUT le texte de la page, dans l'ordre de lecture, mot à mot, y compris les chiffres tels qu'ils sont imprimés.
+# Les lignes qui commencent par # sont ignorées. Remplacez ce commentaire par la transcription, puis : python scripts/ocr_erreur.py --page 4
