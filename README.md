@@ -119,3 +119,10 @@ Un seul modèle, imposé ; une clé par personne, jamais dans Git ni dans le rap
 
 ## Sources et licences
 Textes : Journal officiel de la République algérienne (joradp.dz, SGG). Index des numéros : UpGrowth (2026), *Index du Journal officiel algérien*, CC BY 4.0.
+
+### Semaine 4 — raisonnement (règles explicites + modèle) et corrections de la semaine 3
+Moteur de règles à chaînage avant, 16 règles juridiques (version en vigueur à une date, abrogation, remplacement, divergence FR/AR, hiérarchie),
+RAG avec consigne v2, garde-fous et contrôles. Description, architecture, limites et preuves : `docs/SEMAINE_04.md` ; règles : `docs/regles.md` ;
+graphe : `docs/preuves/graphe_s04.md` ; évaluation : `docs/preuves/retrieval_avant_apres.md` ; arabe : `docs/preuves/arabe_s04.md` ; outils d'IA : `docs/OUTILS_IA.md`.
+    python scripts/ask.py "Quelle était la durée légale du travail en 1995 ?" --trace
+    python scripts/eval_s4.py --dry-run
