@@ -1,0 +1,15 @@
+id,outil,arguments,attendu,explication
+T01,duree_legale,"{""date"": ""1995-06-01""}","{""value.heures_par_semaine"": 44}",art. 22 de la loi 90-11 en vigueur : « quarante quatre (44) heures »
+T02,duree_legale,"{""date"": ""1997-03-11""}","{""value.heures_par_semaine"": 44}",la veille de la date d'effet de l'ordonnance 97-03 (12 mars 1997) : l'art. 22 est encore en vigueur
+T03,duree_legale,"{""date"": ""1997-03-12""}","{""value.heures_par_semaine"": 40}",jour de la date d'effet : l'art. 22 est abrogé ; on lit l'ordonnance 97-03 art. 2 « quarante (40) heures »
+T04,duree_legale,"{""date"": ""2026-12-07""}","{""value.heures_par_semaine"": 40}",règle actuelle (ordonnance 97-03 art. 2)
+T05,heures_supplementaires_max,"{""date"": ""1995-06-01""}","{""value.heures_max_par_semaine"": 8.8}",20 % (art. 31) x 44 h
+T06,heures_supplementaires_max,"{""date"": ""2026-12-07""}","{""value.heures_max_par_semaine"": 8}",20 % (art. 31) x 40 h
+T07,conge_annuel,"{""mois_travailles"": 6, ""date"": ""2026-12-07""}","{""value.jours_acquis"": 15}",2,5 jours x 6 mois (art. 41)
+T08,conge_annuel,"{""mois_travailles"": 12, ""date"": ""2026-12-07""}","{""value.jours_acquis"": 30, ""value.plafond_atteint"": true}",2,5 x 12 = 30 = plafond de l'art. 41
+T09,conge_annuel,"{""mois_travailles"": 14, ""date"": ""2026-12-07""}","{""ok"": false}",le plafond est annuel : l'outil refuse au lieu de deviner
+T10,periode_essai,"{""date"": ""2026-12-07""}","{""value.divergence_fr_ar"": true, ""value.fr_mois"": [10, 12], ""value.ar_mois"": [6, 12]}",art. 18 : les éditions FR et AR diffèrent ; aucune n'est choisie
+T11,anciennete,"{""date_debut"": ""2023-08-15"", ""date_fin"": ""2026-12-07""}","{""value.annees"": 3, ""value.mois"": 3, ""value.jours"": 22}",arithmétique de calendrier
+T12,anciennete,"{""date_debut"": ""2026-01-02"", ""date_fin"": ""2025-01-01""}","{""ok"": false}",fin avant début : refus
+T13,version_en_vigueur,"{""ref"": ""loi:90-11"", ""article"": ""22"", ""date"": ""2026-12-07""}","{""value.status"": ""abrogee""}",l'art. 22 est abrogé depuis le 12 mars 1997
+T14,version_en_vigueur,"{""ref"": ""loi:90-11"", ""article"": ""22"", ""date"": ""1995-06-01""}","{""value.status"": ""en_vigueur""}",avant l'abrogation

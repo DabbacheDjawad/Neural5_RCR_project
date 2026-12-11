@@ -13,14 +13,17 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
+from jurideazor.reasoning.conflicts import Conflict, find_conflicts, links_from_facts
 from jurideazor.reasoning.gate import Decision, decide
 from jurideazor.reasoning.legal import Candidate, Dossier, LegalKB
 from jurideazor.reasoning.prompts import DISCLAIMER, build_messages
-from jurideazor.reasoning.refs import REFUS, ContextItem, digits_ascii, is_refusal, label
+from jurideazor.reasoning.refs import REFUS, ContextItem, canon_no, digits_ascii, is_refusal, label
 from jurideazor.reasoning.retrieve import Hit, Retriever
+from jurideazor.reasoning.tools import ToolBox, ToolResult, run_native, tool_notes
 from jurideazor.reasoning.verify import Verification, verify
 
 MODES = ("v1", "v2", "regles")
+TOOLS_MODES = ("off", "plan", "native")     # semaine 5 : off = pas d'outil ; plan = détection d'intention (déterministe) ; native = le modèle choisit
 MONTHS = {"janvier": 1, "février": 2, "fevrier": 2, "mars": 3, "avril": 4, "mai": 5, "juin": 6, "juillet": 7, "août": 8, "aout": 8,
           "septembre": 9, "octobre": 10, "novembre": 11, "décembre": 12, "decembre": 12}
 
@@ -73,6 +76,8 @@ class Answer:
     verification: Verification | None = None
     hits: list[Hit] = field(default_factory=list)
     decision: Decision | None = None
+    conflicts: list[Conflict] = field(default_factory=list)      # semaine 5 : conflits de valeurs et divergences FR/AR (conflicts.py)
+    tools: list[ToolResult] = field(default_factory=list)        # semaine 5 : outils appelés (tools.py)
     llm_calls: int = 0               # appels à generate() (cache compris)
     api_calls: int = 0               # appels réels au service (hors cache)
 
@@ -80,7 +85,7 @@ class Answer:
 class RagPipeline:
     def __init__(self, retriever: Retriever, llm: Any, legal: LegalKB | None = None, mode: str = "regles", k: int = 5,
                  seuil_dense: float | None = 0.78, seuil_couverture: float = 0.40, max_chars: int = 900, max_tokens: int = 3500,
-                 judge: bool = False, today: dt.date | None = None):
+                 judge: bool = False, today: dt.date | None = None, tools: str = "off", toolbox: ToolBox | None = None):
         if mode not in MODES:
             raise ValueError(f"mode inconnu : {mode} (attendu : {', '.join(MODES)})")
         if mode == "regles" and legal is None:
@@ -89,6 +94,12 @@ class RagPipeline:
         self.seuil_dense, self.seuil_couverture = seuil_dense, seuil_couverture
         self.max_chars, self.max_tokens, self.judge = max_chars, max_tokens, judge
         self.today = today
+        if tools not in TOOLS_MODES:
+            raise ValueError(f"mode d'outils inconnu : {tools} (attendu : {', '.join(TOOLS_MODES)})")
+        self.tools_mode = tools
+        self.toolbox = toolbox if toolbox is not None else (ToolBox(legal, retriever, today) if (tools != "off" and legal is not None) else None)
+        if tools != "off" and self.toolbox is None:
+            raise ValueError("les outils demandent le mode « regles » (base de connaissances juridiques)")
 
     # ------------------------------------------------------------------ appel du modèle (compte les appels)
     def _generate(self, a: Answer, system: str, user: str) -> str:
@@ -97,6 +108,32 @@ class RagPipeline:
         a.llm_calls += 1
         a.api_calls += getattr(self.llm, "stats", {}).get("api_calls", 0) - before
         return out.strip()
+
+    # ------------------------------------------------------------------ semaine 5 : conflits entre articles, puis outils
+    def _conflicts_and_tools(self, a: Answer, question: str, date_ref: str) -> None:
+        a.conflicts = find_conflicts(a.items, self.legal.texts, links_from_facts(self.legal.static_facts), date_ref)
+        for i, c in enumerate(a.conflicts, 1):
+            a.notes.append(c.note())
+            a.trace.append(f"C{i} conflit {c.kind} : {c.detail} -> " + (f"{label(*c.winner)} l'emporte ({c.principle})" if c.resolved and c.winner else c.principle))
+        if self.toolbox is None or self.tools_mode == "off":
+            return
+        if self.tools_mode == "native":
+            before = getattr(self.llm, "stats", {}).get("api_calls", 0)
+            a.tools = run_native(self.llm, self.toolbox, question, date_ref)
+            a.llm_calls += 1
+            a.api_calls += getattr(self.llm, "stats", {}).get("api_calls", 0) - before
+        else:
+            a.tools = self.toolbox.run_plan(question, date_ref)
+        a.notes += tool_notes(a.tools)
+        have = {it.key for it in a.items}
+        for r in a.tools:
+            for s in r.sources:                                   # la source d'un outil est jointe au contexte : citable et vérifiable
+                key = (s["ref"], canon_no(s["no"]))
+                if key not in have:
+                    a.items.append(ContextItem(s["ref"], s["no"], s["lang"], s["content"], date=s["date"], url=s["url"], etat="en_vigueur", origin="outil"))
+                    have.add(key)
+        for r in a.tools:
+            a.trace.append(f"OUTIL {r.name}({', '.join(f'{k}={v}' for k, v in r.args.items())}) -> " + (r.text if r.ok else f"refus : {r.error}"))
 
     def _lang_content(self, h: Hit, lang: str) -> tuple[str, str]:
         l = lang if lang in h.alts else h.lang
@@ -155,6 +192,7 @@ class RagPipeline:
                 why = "; ".join(f"{label(r, n)} : {w}" for r, n, w in a.excluded) or "aucun article retenu"
                 a.trace.append(f"R0 aucun passage valable au {date_ref} : {why}")
                 return self._refuse(a, "R0 aucun passage valable", why)
+            self._conflicts_and_tools(a, question, date_ref)
             header, notes = "complet", a.notes
         else:
             for h in hits:
@@ -191,6 +229,10 @@ def format_answer(a: Answer, trace: bool = False) -> str:
             etat = {"en_vigueur": "en vigueur", "abrogee": "abrogé", "non_suivi": ""}.get(it.etat, "")
             out.append(f"  - {label(it.ref, it.no)}" + (f" ({etat}, {it.date})" if etat else "") + (f" {it.url}" if it.url else "") +
                        (f"  [{it.origin}]" if it.origin != "recherche" else ""))
+    if a.conflicts:
+        out += ["", "CONFLITS :"] + [f"  - {c.note()}" for c in a.conflicts]
+    if a.tools:
+        out += ["", "OUTILS (calculs faits par le programme) :"] + [f"  - {r.name} : {r.text if r.ok else 'refus : ' + r.error}" for r in a.tools]
     if a.notes:
         out += ["", "NOTES DES RÈGLES :"] + [f"  - {n}" for n in a.notes]
     if trace and a.trace:
@@ -208,7 +250,7 @@ def format_answer(a: Answer, trace: bool = False) -> str:
     return "\n".join(out)
 
 
-def build_pipeline(cfg: dict, mode: str = "regles", use_dense: bool = True, judge: bool = False, llm=None) -> RagPipeline:
+def build_pipeline(cfg: dict, mode: str = "regles", use_dense: bool = True, judge: bool = False, llm=None, tools: str = "off") -> RagPipeline:
     from jurideazor.llm.client import LLMClient
     rag = cfg.get("rag", {}) or {}
     retriever = Retriever.from_cfg(cfg, model_name=rag.get("model", "intfloat/multilingual-e5-small"), use_dense=use_dense)
@@ -220,4 +262,4 @@ def build_pipeline(cfg: dict, mode: str = "regles", use_dense: bool = True, judg
               "sans cela les règles de version/abrogation ne s'appliquent pas.")
     return RagPipeline(retriever, llm or LLMClient(cfg), legal, mode, k=rag.get("k", 5), seuil_dense=rag.get("seuil_dense", 0.78),
                        seuil_couverture=rag.get("seuil_couverture", 0.40), max_chars=rag.get("max_chars", 900),
-                       max_tokens=rag.get("max_tokens", 3500), judge=judge)
+                       max_tokens=rag.get("max_tokens", 3500), judge=judge, tools=tools if mode == "regles" else "off")
