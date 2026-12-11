@@ -129,7 +129,13 @@ button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 1
 .ex{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.ex button{background:#eef3fa;color:var(--acc);font-weight:400;padding:4px 10px;font-size:13px}
 .badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;color:#fff}
 .b-élevée{background:var(--ok)}.b-moyenne{background:var(--warn)}.b-faible{background:var(--bad)}.b-refus{background:var(--info)}
-.answer{font-size:16px}.cite{color:var(--acc);font-weight:600;text-decoration:none;border-bottom:1px dotted var(--acc)}.cite.bad{color:var(--bad);border-bottom:1px solid var(--bad)}
+.answer{font-size:16.5px;line-height:1.7;background:#f8fafc;border-left:4px solid var(--acc);padding:14px 16px;border-radius:8px}
+.answer[dir=rtl]{border-left:0;border-right:4px solid var(--acc);font-size:17.5px}
+.cite{background:#e0f2fe;padding:1px 6px;border-radius:5px}
+header{background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%);padding:18px 24px;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.card{border-radius:12px;box-shadow:0 4px 14px rgba(15,23,42,.06)}
+.btn-cpy{float:right;background:#f1f5f9;color:#1c2430;border:1px solid #dde2e9;padding:4px 10px;font-size:12px;border-radius:6px}
+.btn-cpy:hover{background:#e2e8f0}.cite{color:var(--acc);font-weight:600;text-decoration:none;border-bottom:1px dotted var(--acc)}.cite.bad{color:var(--bad);border-bottom:1px solid var(--bad)}
 ul.reasons{margin:8px 0 0;padding-left:20px;color:var(--mut);font-size:13px}.err{color:var(--bad);font-weight:600}
 .src{border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:10px;scroll-margin-top:12px}.src:target{border-color:var(--acc);box-shadow:0 0 0 2px #cfe2f7}
 .src h3{margin:0 0 6px;font-size:15px}.tag{font-size:11px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut);margin-left:6px}
@@ -153,7 +159,7 @@ details{margin:4px 0 4px 22px;font-size:13.5px}summary{cursor:pointer;color:var(
 <button id="go">Poser la question</button></div>
 <div class="ex" id="ex"></div></section>
 <section id="out" class="hidden">
-<div class="card"><h2>Réponse <span id="conf" class="badge"></span></h2><div id="ans" class="answer"></div><ul id="why" class="reasons"></ul><div id="bad" class="note hidden"></div><p id="disc" class="disc"></p></div>
+<div class="card"><h2>Réponse <span id="conf" class="badge"></span><button type="button" class="btn-cpy" id="cpy">📋 Copier</button></h2><div id="ans" class="answer" dir="auto"></div><ul id="why" class="reasons"></ul><div id="bad" class="note hidden"></div><p id="disc" class="disc"></p></div>
 <div class="card"><h2>Sources</h2><div id="srcs"></div></div>
 <div class="card hidden" id="confl-c"><h2>Conflits et divergences</h2><div id="confl"></div></div>
 <div class="card hidden" id="tools-c"><h2>Outils (calculs du programme)</h2><div id="tools"></div></div>
@@ -165,6 +171,8 @@ const $=id=>document.getElementById(id), EX=__EXAMPLES__;
 const el=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(props)){if(k==="class")e.className=v;else if(k==="text")e.textContent=v;else e.setAttribute(k,v)}kids.flat().forEach(c=>e.append(c));return e};
 EX.forEach(x=>{const b=el("button",{text:x});b.onclick=()=>{$("q").value=x;ask()};$("ex").append(b)});
 $("go").onclick=ask;
+$("cpy").onclick=()=>{navigator.clipboard.writeText($("ans").innerText);$("cpy").textContent="✓ Copié";setTimeout(()=>$("cpy").textContent="📋 Copier",1500)};
+$("q").addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter")ask()});
 async function ask(){
   const q=$("q").value.trim(); if(q.length<3)return;
   $("go").disabled=true;$("msg").textContent="";$("go").textContent="Recherche en cours…";
@@ -177,7 +185,7 @@ async function ask(){
 function render(j){
   $("out").classList.remove("hidden");
   const c=j.confidence; $("conf").textContent="Confiance : "+c.level; $("conf").className="badge b-"+c.level;
-  $("ans").innerHTML=j.answer_html;                        // échappé et balisé côté serveur (sources.link_citations)
+  $("ans").innerHTML=j.answer_html; $("ans").setAttribute("dir",/[\u0600-\u06FF]/.test($("ans").textContent)?"rtl":"ltr");                        // échappé et balisé côté serveur (sources.link_citations)
   $("why").replaceChildren(...c.reasons.map(r=>el("li",{text:r})));
   const bad=$("bad"); bad.classList.toggle("hidden",!j.unfounded_citations.length);
   bad.textContent=j.unfounded_citations.length?"Citation(s) non fondée(s), à ne pas croire : "+j.unfounded_citations.join(" ; "):"";
