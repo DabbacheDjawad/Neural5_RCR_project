@@ -147,6 +147,7 @@ class ContextItem:
     origin: str = "recherche"        # recherche | regle_actuelle | complement | texte_abrogeant
     notes: list[str] = field(default_factory=list)
     score: float | None = None
+    flags: list[str] = field(default_factory=list)   # S5 : 'divergence_fr_ar', 'conflit_valeurs'... (lus par explain.py)
 
     @property
     def key(self) -> tuple[str, str | None]:

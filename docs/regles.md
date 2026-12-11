@@ -36,6 +36,7 @@ Le modèle de langage ne décide jamais quelle version d'un article est en vigue
 | `regle_de_l_epoque` | 4 | dérivé | regle_de_l_epoque(ref, no, ref2, no2) : ref2/no2 n'est pas encore en vigueur ; la règle de l'époque se lit dans ref/no |
 | `a_joindre` | 3 | dérivé | a_joindre(ref, no2, no) : article du même numéro de base (12 bis pour 12) |
 | `consulter_texte` | 3 | dérivé | consulter_texte(texte, ref, no) : abrogé sans reprise connue -> lire le texte abrogeant |
+| `confiance_reduite` | 3 | dérivé | confiance_reduite(ref, no, motif) : la réponse sur cet article doit être donnée avec une confiance réduite |
 | `prevaut` | 5 | dérivé | prevaut(ref1, no1, ref2, no2, motif) : en cas de contradiction, 1 l'emporte sur 2 |
 
 **fait** = donné par la base de données (semaine 3) · **paramètre** = change à chaque question (date, articles retrouvés) · **dérivé** = conclu par une règle.
@@ -198,9 +199,9 @@ SI   applicable(?V1, ?R, ?N, fr)
 ALORS divergence_fr_ar(?R, ?N, ?S1, ?S2)
 ```
 
-_Principe_ : Afficher les deux et signaler (docs/ontologie.md, règle 6) ; l'édition arabe (originale) fait foi, la française est une traduction (docs/edition_reference.md).
+_Principe_ : Afficher les deux et signaler (docs/ontologie.md, règle 6) ; l'arabe (édition originale) sert de référence d'AFFICHAGE, jamais de règle de décision cachée (docs/edition_reference.md, réponse de l'enseignant du 05/12/2026).
 
-_Phrase de trace_ : « les éditions FR ({S1}) et AR ({S2}) de {R} art. {N} donnent des nombres différents : l'édition arabe fait foi, à vérifier sur le PDF »
+_Phrase de trace_ : « les éditions FR ({S1}) et AR ({S2}) de {R} art. {N} donnent des nombres différents : afficher les deux textes et l'écart, confiance réduite ; aucun texte réglant ce désaccord n'a été trouvé (absence de preuve) ; à vérifier sur le PDF »
 
 ### R12 article du même numéro de base (strate 1)
 
@@ -287,6 +288,17 @@ ALORS prevaut(?R1, ?N1, ?R2, ?N2, postériorité)
 _Principe_ : À rang égal, le texte le plus récent l'emporte ; seulement si les deux articles partagent au moins deux thèmes (un seul thème = trop de faux rapprochements : « salaire » apparaît partout) et pas entre un texte et son texte modificatif (versions).
 
 _Phrase de trace_ : « à rang égal ({G1}), {R1} art. {N1} (du {Dt1}) l'emporte sur {R2} art. {N2} (du {Dt2}) en cas de contradiction sur « {C} » »
+
+### R17 confiance réduite (strate 2)
+
+```
+SI   divergence_fr_ar(?R, ?N, ?_, ?_)
+ALORS confiance_reduite(?R, ?N, divergence FR/AR)
+```
+
+_Principe_ : Semaine 5 : une divergence entre éditions n'est jamais résolue en silence ; elle baisse le niveau de confiance affiché (explain.py).
+
+_Phrase de trace_ : « {R} art. {N} : confiance réduite (divergence FR/AR non tranchée par un texte) »
 
 ## 4. Exemple : article 22 de la loi 90-11 (durée légale du travail)
 

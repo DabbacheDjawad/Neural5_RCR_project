@@ -189,7 +189,11 @@ def test_divergence_note_reaches_the_dossier(kb):
     d = kb.analyse([cand(L, "18")], "2026-11-28", lang="ar")
     assert d.items[0].lang == "ar" and "ستة" in d.items[0].content
     assert any("divergence" in n for n in d.all_notes()) and any("R11" in t for t in d.trace)
-    assert any("l'édition arabe, originale, fait foi" in n for n in d.all_notes())          # édition de référence : docs/edition_reference.md
+    notes = " ".join(d.all_notes())
+    # Semaine 5 (réponse de l'enseignant, 05/12/2026) : l'arabe est une référence d'AFFICHAGE, pas une règle de décision cachée
+    assert "fait foi" not in notes and "ne pas choisir une édition en silence" in notes
+    assert "aucun texte réglant ce désaccord" in notes and "dix (10) mois" in notes          # le texte de l'autre édition est joint
+    assert any(t.startswith("R17") for t in d.trace)                                         # confiance réduite
     assert "ستة" not in kb.analyse([cand(L, "18")], "2026-11-28", lang="fr").items[0].content
 
 

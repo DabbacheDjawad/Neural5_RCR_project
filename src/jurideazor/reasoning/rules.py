@@ -36,6 +36,7 @@ PREDICATES: dict[str, tuple[int, str, str]] = {
     "regle_de_l_epoque": (4, "dérivé", "regle_de_l_epoque(ref, no, ref2, no2) : ref2/no2 n'est pas encore en vigueur ; la règle de l'époque se lit dans ref/no"),
     "a_joindre": (3, "dérivé", "a_joindre(ref, no2, no) : article du même numéro de base (12 bis pour 12)"),
     "consulter_texte": (3, "dérivé", "consulter_texte(texte, ref, no) : abrogé sans reprise connue -> lire le texte abrogeant"),
+    "confiance_reduite": (3, "dérivé", "confiance_reduite(ref, no, motif) : la réponse sur cet article doit être donnée avec une confiance réduite"),
     "prevaut": (5, "dérivé", "prevaut(ref1, no1, ref2, no2, motif) : en cas de contradiction, 1 l'emporte sur 2"),
 }
 PARAM_PREDICATES = {p for p, (_, s, _) in PREDICATES.items() if s == "paramètre"}
@@ -110,8 +111,12 @@ def build_rules() -> list[Rule]:
     R.append(Rule("R11 divergence FR/AR", ("divergence_fr_ar", "?R", "?N", "?S1", "?S2"),
                   [("applicable", "?V1", "?R", "?N", "fr"), ("applicable", "?V2", "?R", "?N", "ar"),
                    ("nombres", "?V1", "?S1"), ("nombres", "?V2", "?S2"), ("incompatibles", "?S1", "?S2")],
-                  "les éditions FR ({S1}) et AR ({S2}) de {R} art. {N} donnent des nombres différents : l'édition arabe fait foi, à vérifier sur le PDF", 1,
-                  "Afficher les deux et signaler (docs/ontologie.md, règle 6) ; l'édition arabe (originale) fait foi, la française est une traduction (docs/edition_reference.md)."))
+                  "les éditions FR ({S1}) et AR ({S2}) de {R} art. {N} donnent des nombres différents : afficher les deux textes et l'écart, confiance réduite ; aucun texte réglant ce désaccord n'a été trouvé (absence de preuve) ; à vérifier sur le PDF", 1,
+                  "Afficher les deux et signaler (docs/ontologie.md, règle 6) ; l'arabe (édition originale) sert de référence d'AFFICHAGE, jamais de règle de décision cachée (docs/edition_reference.md, réponse de l'enseignant du 05/12/2026)."))
+    R.append(Rule("R17 confiance réduite", ("confiance_reduite", "?R", "?N", "divergence FR/AR"),
+                  [("divergence_fr_ar", "?R", "?N", ANY, ANY)],
+                  "{R} art. {N} : confiance réduite (divergence FR/AR non tranchée par un texte)", 2,
+                  "Semaine 5 : une divergence entre éditions n'est jamais résolue en silence ; elle baisse le niveau de confiance affiché (explain.py)."))
     R.append(Rule("R12 article du même numéro de base", ("a_joindre", "?R", "?N2", "?N"),
                   [("candidat", "?R", "?N"), ("article", "?R", "?N2"), ("applicable", ANY, "?R", "?N2", ANY), ("meme_famille", "?N", "?N2")],
                   "{R} art. {N2} (même numéro de base que l'article {N}) est joint au dossier", 1,

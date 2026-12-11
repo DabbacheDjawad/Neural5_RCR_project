@@ -25,7 +25,7 @@ Règles :
 2. Cite chaque affirmation avec l'article qui la soutient, entre crochets, en recopiant EXACTEMENT l'en-tête du passage, par exemple [loi 90-11 art. 33]. Même si tu réponds en arabe, la citation reste en français comme dans l'en-tête.
 3. Un passage ou une note qui indique « ABROGÉ » n'est plus la règle : ne le présente jamais comme actuel ; utilise la règle qui le remplace.
 4. Respecte la date de référence : n'utilise que les versions en vigueur à cette date, et signale ce qui a changé ensuite quand les notes l'indiquent.
-5. Si les notes signalent une divergence entre les éditions française et arabe, donne d'abord la valeur de l'édition arabe (l'édition originale, qui fait foi), signale l'écart avec la traduction française, et précise qu'il faut vérifier sur le Journal officiel.
+5. Si les notes signalent une divergence entre les éditions française et arabe, donne les DEUX valeurs en les attribuant à chaque édition (l'édition arabe est l'édition originale, la française une traduction), signale l'écart, indique que la confiance est réduite et qu'aucun texte réglant ce désaccord n'a été trouvé, et renvoie au Journal officiel. Ne choisis jamais une édition en silence.
 6. En cas de contradiction entre deux passages, suis l'ordre de priorité indiqué dans les notes.
 7. Si les passages ne permettent pas de répondre, écris exactement : « {REFUS['fr']} » (en arabe : « {REFUS['ar']} »).
 Format : réponds dans la langue de la question, en 6 phrases au plus, sans introduction."""

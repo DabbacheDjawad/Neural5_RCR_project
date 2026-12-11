@@ -15,11 +15,12 @@ from typing import Callable
 from jurideazor.ontology import concepts_of, sort_key_article
 from jurideazor.reasoning.engine import KB
 from jurideazor.reasoning.facts import load_facts, relations_ready
+from jurideazor.reasoning.prompts import clip
 from jurideazor.reasoning.refs import ContextItem, canon_no, label, prettify
 from jurideazor.reasoning.rules import build_engine
 
 
-EDITION_REFERENCE = "ar"      # l'édition arabe du Journal officiel est l'édition originale et fait foi (docs/edition_reference.md)
+EDITION_REFERENCE = "ar"      # édition de référence pour l'AFFICHAGE (l'arabe est l'édition originale du JO) ; ce n'est PAS une règle de décision : docs/edition_reference.md
 
 
 @dataclass
@@ -87,6 +88,7 @@ class LegalKB:
             return None
         vf = self.versions[vid]
         notes: list[str] = []
+        flags: list[str] = []
         evol = sorted(kb.query(("evolution_ulterieure", ref, no, "?D", "?T", "?K")), key=lambda b: b["?D"])
         for b in evol:
             verbe = "abrogée" if b["?K"] == "abrogation" else "remplacée"
@@ -94,17 +96,23 @@ class LegalKB:
             if log:
                 log(("evolution_ulterieure", ref, no, b["?D"], b["?T"], b["?K"]))
         for b in kb.query(("divergence_fr_ar", ref, no, "?S1", "?S2")):
-            notes.append(f"divergence possible entre les éditions FR (nombres {b['?S1']}) et AR (nombres {b['?S2']}) : l'édition arabe, originale, fait foi ; "
-                         "l'édition française est une traduction. Donner la valeur de l'édition arabe, signaler l'écart et renvoyer au Journal officiel")
+            other = "fr" if lang == "ar" else "ar"
+            other_txt = clip(self._content(by_lang[other]), 320) if other in by_lang else ""
+            notes.append(f"divergence entre les éditions FR (nombres {b['?S1']}) et AR (nombres {b['?S2']}) : donner les DEUX valeurs en les attribuant à chaque édition "
+                         "(arabe = édition originale, française = traduction), signaler l'écart, indiquer que la confiance est réduite et qu'aucun texte réglant ce désaccord "
+                         "n'a été trouvé dans le corpus (absence de preuve, pas un fait établi), renvoyer au Journal officiel ; ne pas choisir une édition en silence"
+                         + (f". Texte de l'autre édition ({other.upper()}) : « {other_txt} »" if other_txt else ""))
+            flags.append("divergence_fr_ar")
             if log:
                 log(("divergence_fr_ar", ref, no, b["?S1"], b["?S2"]))
+                log(("confiance_reduite", ref, no, "divergence FR/AR"))
         if kb.holds(("valeur_indicative", ref)):
             notes.append("circulaire : interprétation de l'administration, ne s'impose pas au juge")
             if log:
                 log(("valeur_indicative", ref))
         return ContextItem(ref=ref, no=no, lang=lang if lang in by_lang else ("fr" if "fr" in by_lang else "ar"),
                            content=self._content(vid), date=vf[5] if vf[5] != "0001-01-01" else "", etat="en_vigueur",
-                           url=self._url(vid) or fallback_url, origin=origin, notes=notes)
+                           url=self._url(vid) or fallback_url, origin=origin, notes=notes, flags=flags)
 
     # ------------------------------------------------------------------ analyse d'une question
     def analyse(self, candidates: list[Candidate], date_ref: str, lang: str = "fr",
