@@ -93,6 +93,13 @@ def load_entries(path: Path) -> list[dict]:
     return (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("articles", [])
 
 
+def is_placeholder(name: str) -> bool:
+    """Semaine 5 : « NOM_DU_BINOME », « à remplir », « ... » ne sont pas une relecture. (Constaté en semaine 4 : la validation les acceptait.)"""
+    n = name.strip()
+    return (not re.search(r"[A-Za-zÀ-ÿ\u0600-\u06ff]{2,}", n)) or bool(re.fullmatch(r"[A-Z0-9_ ]{5,}", n)) or \
+        n.lower() in {"a remplir", "à remplir", "todo", "tbd", "xxx", "nom", "binome", "binôme", "?"}
+
+
 def validate_entries(entries: list[dict]) -> list[str]:
     errs = []
     seen = set()
@@ -109,6 +116,9 @@ def validate_entries(entries: list[dict]) -> list[str]:
             for k in ("page_jo", "saisi_par", "relu_par", "date_saisie", "texte"):
                 if not e.get(k):
                     errs.append(f"art. {a} : « {k} » est obligatoire pour une saisie manuelle")
+            for k in ("saisi_par", "relu_par"):
+                if e.get(k) and is_placeholder(str(e[k])):
+                    errs.append(f"art. {a} : « {k} » contient encore un texte à remplir ({e[k]}) : écrire le NOM de la personne qui a relu sur le PDF")
             if e.get("saisi_par") and e.get("relu_par") and str(e["saisi_par"]).strip().lower() == str(e["relu_par"]).strip().lower():
                 errs.append(f"art. {a} : la relecture doit être faite par une AUTRE personne que le saisisseur")
             t = digits(e.get("texte") or "")
@@ -202,3 +212,36 @@ def page_text(root: Path, page: int, path: Path | None = None) -> str:
         if int(parts[i]) == page:
             return parts[i + 1]
     raise ValueError(f"page {page} absente de {path or AR_TEXT}")
+
+# ------------------------------------------------------------------ semaine 5 : la base doit contenir le texte saisi à la main
+def manual_rows(root: Path) -> list[dict]:
+    path = root / OUT_JSONL
+    return [json.loads(l) for l in open(path, encoding="utf-8")] if path.exists() else []
+
+
+def db_differences(conn, rows: list[dict]) -> list[tuple[str, str]]:
+    """Articles saisis à la main dont le texte arabe de la BASE n'est pas celui du fichier manuel : [(n°, « absent » | « différent »)].
+    Constaté en semaine 5 : l'export (data/articles/90-11_ar_manuel.jsonl) alimentait l'index mais pas la base ; les règles de versions, les
+    fiches sources et l'audit lisaient donc l'ancien texte OCR (art. 16 tronqué, art. 100 = contenu d'un autre article)."""
+    out = []
+    for r in rows:
+        got = conn.execute("""SELECT v.content FROM articles a JOIN article_versions v ON v.article_id = a.id
+                              WHERE a.text_ref = 'loi:90-11' AND a.article_no = ? AND v.lang = 'ar' AND v.valid_to IS NULL""", (str(r["article_no"]),)).fetchone()
+        if got is None:
+            out.append((str(r["article_no"]), "absent"))
+        elif re.sub(r"\s+", " ", got[0]).strip() != re.sub(r"\s+", " ", r["content"]).strip():
+            out.append((str(r["article_no"]), "différent"))
+    return out
+
+
+def sync_manual_to_db(conn, rows: list[dict]) -> tuple[int, int]:
+    """Met le texte saisi à la main dans la base (même ligne article_versions, provenance inchangée). Idempotent. Retourne (mis à jour, déjà à jour)."""
+    todo = {n for n, _ in db_differences(conn, rows)}
+    done = 0
+    for r in rows:
+        if str(r["article_no"]) in todo:
+            cur = conn.execute("""UPDATE article_versions SET content = ? WHERE lang = 'ar' AND valid_to IS NULL AND article_id =
+                                  (SELECT id FROM articles WHERE text_ref = 'loi:90-11' AND article_no = ?)""", (r["content"], str(r["article_no"])))
+            done += cur.rowcount
+    conn.commit()
+    return done, len(rows) - len(todo)
