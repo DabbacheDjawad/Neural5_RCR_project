@@ -126,3 +126,14 @@ RAG avec consigne v2, garde-fous et contrôles. Description, architecture, limit
 graphe : `docs/preuves/graphe_s04.md` ; évaluation : `docs/preuves/retrieval_avant_apres.md` ; arabe : `docs/preuves/arabe_s04.md` ; outils d'IA : `docs/OUTILS_IA.md`.
     python scripts/ask.py "Quelle était la durée légale du travail en 1995 ?" --trace
     python scripts/eval_s4.py --dry-run
+
+### Semaine 5 — versions et conflits, sources citées, explicabilité, outils
+Interface web (`python scripts/serve.py`) : réponse, **fiches sources** (texte exact FR et AR, version, Journal officiel), **raisonnement** (parcours, règles et preuves,
+confiance motivée), conflits, outils de calcul. Conflits entre articles résolus par la hiérarchie des normes puis la postériorité, sinon **jamais en silence** ;
+six outils déterministes (durée légale à une date, plafond d'heures supplémentaires, congé annuel, période d'essai, ancienneté, version en vigueur).
+Description, barème de confiance, limites et procédure de mise à jour du corpus : `docs/SEMAINE_05.md` ; outils d'IA : `docs/OUTILS_IA.md`.
+    python scripts/serve.py --stub                      # démonstration sans appeler le modèle
+    python scripts/ask.py "J'ai travaillé 6 mois : combien de jours de congé ?" --tools plan --explain
+    python scripts/audit_conflits.py                    # cohérence de la base
+    python scripts/eval_outils.py                       # jeu de test des outils (14 cas, sans modèle)
+
