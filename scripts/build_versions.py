@@ -14,6 +14,7 @@ Usage : python scripts/build_versions.py
 """
 import re
 import sqlite3
+import sys
 import hashlib
 from pathlib import Path
 
@@ -209,7 +210,8 @@ def main():
         md += ["## Points à vérifier\n", *[f"- {w}" for w in warn], *[f"- {w}" for w in conf.get("a_verifier", [])]]
     out = ROOT / "docs" / "preuves" / "versions_s03.md"
     out.write_text("\n".join(md) + "\n", encoding="utf-8")
-    print("\n".join(md))
+    sys.stdout.buffer.write(("\n".join(md) + "\n").encode("utf-8", errors="replace"))
+    sys.stdout.buffer.flush()
 
 
 if __name__ == "__main__":
