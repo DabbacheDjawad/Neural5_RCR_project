@@ -29,3 +29,9 @@ llm:
   provider: "groq"            # annoncé par l'enseignant (console.groq.com)
   model: "openai/gpt-oss-120b"  # modèle commun imposé ; secours sur annonce de l'enseignant uniquement : openai/gpt-oss-20b
   temperature: 0
+
+# Semaine 5 : réglages de la recherche et du pipeline (valeurs par défaut du code si la section est absente).
+# rag:
+#   arabic_light: false     # true = arabe léger + lexique arabe (retrieve.py). Ne l'activer qu'après avoir mesuré V8 >= V6 avec E5
+#                           # (python scripts/eval_retrieval_s5.py) : docs/preuves/retrieval_s05.md
+

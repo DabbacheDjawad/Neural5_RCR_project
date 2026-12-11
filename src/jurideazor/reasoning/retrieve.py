@@ -46,8 +46,48 @@ STOP = set("le la les de des du un une et en à a au aux pour par sur dans est s
            "في من على الى إلى عن ما هو هي هل التي الذي ان أن او أو لا مع".split())
 
 
-def tokenize(text: str, stem: int = 5) -> list[str]:
-    """stem=0 : découpage de la semaine 2 (accents, casse, mots vides) ; stem=5 : + « ال » retiré et racine de 5 lettres."""
+# --- Semaine 5 : « arabe léger ». Mesuré en semaine 4 : le BM25 ne progresse pas en arabe. Deux causes constatées sur le corpus
+# (docs/preuves/retrieval_s05.md) : (1) les clitiques collés au mot (« للمستخدم » = لـ + ال + مستخدم) que « ال » seul ne retire pas ;
+# (2) le vocabulaire courant diffère de celui de la loi (« فترة التجربة » / la loi dit « مدة تجريبية »).
+_AR_DIAC = re.compile(r"[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]")
+_AR_PREFIXES = ("وال", "بال", "كال", "فال", "لل", "ال")
+_AR_SUFFIXES = ("ها", "ان", "ات", "ون", "ين", "يه", "ه", "ي")
+
+
+def _is_arabic(w: str) -> bool:
+    return any("\u0600" <= c <= "\u06ff" for c in w)
+
+
+def ar_light_stem(w: str) -> str:
+    """Racinisation légère (famille Larkey) : retire un préfixe collé (وال، بال، كال، فال، لل، ال, puis و ب ل ف ك seul) et un suffixe
+    courant, en gardant au moins 3 lettres. N'altère pas les mots latins."""
+    w = _AR_DIAC.sub("", w)
+    for pre in _AR_PREFIXES:
+        if w.startswith(pre) and len(w) - len(pre) >= 3:
+            w = w[len(pre):]
+            break
+    else:
+        if len(w) > 4 and w[0] in "وبلفك":
+            w = w[1:]
+    for suf in _AR_SUFFIXES:
+        if w.endswith(suf) and len(w) - len(suf) >= 3:
+            w = w[: -len(suf)]
+            break
+    return w
+
+
+# Lexique arabe (formes NORMALISÉES : ة -> ه, أ -> ا). Chaque ligne vient d'un constat sur le texte de la loi 90-11, pas d'une question de test :
+#   « تجريبيه » 3 articles, « تجربه » 0 ; « عزل » art. 73, « تسريح » 5 articles ; « عطله » 17 articles, « اجازه » 0.
+SYNONYMS_AR = [
+    (r"تجربه", "تجريبيه"),
+    (r"تسريح|طرد|فصل من العمل", "عزل تسريح"),
+    (r"اجازه|اجازات", "عطله"),
+]
+
+
+def tokenize(text: str, stem: int = 5, light: bool = False) -> list[str]:
+    """stem=0 : découpage de la semaine 2 (accents, casse, mots vides) ; stem=5 : + « ال » retiré et racine de 5 lettres.
+    light=True (semaine 5) : les mots ARABES passent par ar_light_stem au lieu de « ال + 5 lettres » ; les mots latins ne changent pas."""
     s = unicodedata.normalize("NFKD", text.lower())
     s = "".join(c for c in s if not unicodedata.combining(c)).translate(AR_NORM)
     words = [w for w in re.findall(r"\w+", s) if w not in STOP and len(w) > 1]
@@ -55,16 +95,22 @@ def tokenize(text: str, stem: int = 5) -> list[str]:
         return words
     out = []
     for w in words:
+        if light and _is_arabic(w):
+            out.append(ar_light_stem(w))
+            continue
         if w.startswith("ال") and len(w) > 4:
             w = w[2:]
         out.append(w[:stem])
     return out
 
 
-def expand_query(question: str) -> str:
-    """Ajoute à la question les formes longues des abréviations (CDD...) et le vocabulaire de la loi."""
+def expand_query(question: str, light: bool = False) -> str:
+    """Ajoute à la question les formes longues des abréviations (CDD...) et le vocabulaire de la loi (light : + lexique arabe, semaine 5)."""
     extra: list[str] = []
     low = question.lower()
+    if light:
+        norm = low.translate(AR_NORM)
+        extra += [add for pattern, add in SYNONYMS_AR if re.search(pattern, norm)]
     for abbr, long in ABBREVIATIONS.items():
         if re.search(rf"\b{abbr}\b", low):
             extra.append(long)
@@ -97,16 +143,17 @@ class Retriever:
         self.vectors = vectors
         self.encode = encode
         self.stem = 5
-        self._bm25: dict[int, BM25Okapi] = {}
+        self.light = False                       # semaine 5 : True = arabe léger + lexique arabe (défaut inchangé : preuves de la semaine 4 rejouables)
+        self._bm25: dict[tuple[int, bool], BM25Okapi] = {}
         self._by_key: dict[tuple, list[int]] = {}
         for i, p in enumerate(passages):
             self._by_key.setdefault((p["text_ref"], canon_no(p.get("article_no")), p["lang"]), []).append(i)
         self.dense_error: str | None = None if (vectors is not None and encode is not None) else "dense désactivé"
 
-    def _bm25_for(self, stem: int) -> BM25Okapi:
-        if stem not in self._bm25:
-            self._bm25[stem] = BM25Okapi([tokenize(p["content"], stem) for p in self.passages])
-        return self._bm25[stem]
+    def _bm25_for(self, stem: int, light: bool = False) -> BM25Okapi:
+        if (stem, light) not in self._bm25:
+            self._bm25[(stem, light)] = BM25Okapi([tokenize(p["content"], stem, light) for p in self.passages])
+        return self._bm25[(stem, light)]
 
     @classmethod
     def from_cfg(cls, cfg: dict, model_name: str = DEFAULT_MODEL, use_dense: bool = True) -> "Retriever":
@@ -129,21 +176,24 @@ class Retriever:
                 vectors = encode = None
                 err = f"dense indisponible ({type(e).__name__}: {e}) : BM25 seul"
         r = cls(passages, vectors, encode)
+        r.light = bool((cfg.get("rag") or {}).get("arabic_light", False))     # semaine 5 : à passer à true si V8 >= V6 (docs/preuves/retrieval_s05.md)
         r.dense_error = err if not (vectors is not None and encode is not None) else None
         return r
 
     # ------------------------------------------------------------------ recherche
     def search(self, question: str, k: int = 5, restrict_ref: str | None = None, expand: bool = True,
-               pool: int = 40, mode: str = "hybrid", stem: int | None = None) -> list[Hit]:
-        """mode : « hybrid » (BM25 + E5 si disponible), « bm25 » ou « dense ». stem : racine BM25 (0 = semaine 2, 5 = défaut)."""
+               pool: int = 40, mode: str = "hybrid", stem: int | None = None, light: bool | None = None) -> list[Hit]:
+        """mode : « hybrid » (BM25 + E5 si disponible), « bm25 » ou « dense ». stem : racine BM25 (0 = semaine 2, 5 = défaut).
+        light : arabe léger + lexique arabe (semaine 5) ; None = valeur de self.light."""
         if mode not in ("hybrid", "bm25", "dense"):
             raise ValueError(f"mode inconnu : {mode}")
         stem = self.stem if stem is None else stem
-        q = expand_query(question) if expand else question
+        light = self.light if light is None else light
+        q = expand_query(question, light) if expand else question
         has_dense = self.vectors is not None and self.encode is not None
         if mode == "dense" and not has_dense:
             raise RuntimeError("mode « dense » demandé mais le modèle d'embeddings n'est pas chargé")
-        bm = np.array(self._bm25_for(stem).get_scores(tokenize(q, stem)), dtype=float) if mode != "dense" else np.zeros(len(self.passages))
+        bm = np.array(self._bm25_for(stem, light).get_scores(tokenize(q, stem, light)), dtype=float) if mode != "dense" else np.zeros(len(self.passages))
         dense = None
         if has_dense and mode != "bm25":
             qv = self.encode(["query: " + question])[0]
